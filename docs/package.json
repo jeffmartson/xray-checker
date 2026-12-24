@@ -20,7 +20,8 @@
     "domutils": "^4.1.2",
     "js-yaml": "^4.3.1",
     "semver": "^7.8.6",
-    "postcss-selector-parser": "^7.2.1"
+    "postcss-selector-parser": "^7.2.1",
+    "parse5": "^8.1.1"
   },
   "pnpm": {
     "overrides": {
@@ -28,7 +29,8 @@
       "domutils": "^4.1.2",
       "js-yaml": "^4.3.1",
       "semver": "^7.8.6",
-      "postcss-selector-parser": "^7.2.1"
+      "postcss-selector-parser": "^7.2.1",
+      "parse5": "^8.1.1"
     }
   }
 }
