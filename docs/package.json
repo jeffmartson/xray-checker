@@ -14,5 +14,21 @@
     "astro": "^7.4.7",
     "sharp": "^0.35.5"
   },
-  "packageManager": "pnpm@9.15.3+sha512.1f79bc245a66eb0b07c5d4d83131240774642caaa86ef7d0434ab47c0d16f66b04e21e0c086eb61e62c77efc4d7f7ec071afad3796af64892fae66509173893a"
+  "packageManager": "pnpm@9.15.3+sha512.1f79bc245a66eb0b07c5d4d83131240774642caaa86ef7d0434ab47c0d16f66b04e21e0c086eb61e62c77efc4d7f7ec071afad3796af64892fae66509173893a",
+  "overrides": {
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
+    "js-yaml": "^4.3.1",
+    "semver": "^7.8.6",
+    "postcss-selector-parser": "^7.2.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "css-what": "^8.1.0",
+      "domutils": "^4.1.2",
+      "js-yaml": "^4.3.1",
+      "semver": "^7.8.6",
+      "postcss-selector-parser": "^7.2.1"
+    }
+  }
 }
