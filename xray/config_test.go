@@ -31,7 +31,7 @@ func TestExtractFailingOutboundTag(t *testing.T) {
 func TestGenerateValidatedConfigPrunesUnbuildable(t *testing.T) {
 	good := &models.ProxyConfig{
 		Protocol: "vless", Server: "good.example.com", Port: 443, Name: "good",
-		UUID: "00000000-0000-0000-0000-000000000000", Type: "tcp", Security: "none", Index: 0,
+		UUID: "00000000-0000-0000-0000-000000000000", Type: "tcp", Security: "tls", SNI: "good.example.com", Index: 0,
 	}
 	bad := &models.ProxyConfig{
 		Protocol: "vless", Server: "bad.example.com", Port: 443, Name: "bad",
@@ -209,16 +209,11 @@ func TestGenerateSocksHttpConfigsBuild(t *testing.T) {
 		if ob.Protocol != "socks" && ob.Protocol != "http" {
 			continue
 		}
-		servers, _ := ob.Settings["servers"].([]interface{})
-		if len(servers) == 0 {
-			t.Fatalf("%s outbound has no servers: %v", ob.Protocol, ob.Settings)
+		if ob.Settings["address"] == nil || ob.Settings["port"] == nil {
+			t.Fatalf("%s outbound has no flat address/port: %v", ob.Protocol, ob.Settings)
 		}
-		srv := servers[0].(map[string]interface{})
-		if users, ok := srv["users"].([]interface{}); ok && len(users) > 0 {
-			u := users[0].(map[string]interface{})
-			if u["user"] == "user" && u["pass"] == "pass" {
-				socksAuth = true
-			}
+		if ob.Settings["user"] == "user" && ob.Settings["pass"] == "pass" {
+			socksAuth = true
 		}
 		if ob.StreamSettings != nil && ob.StreamSettings["security"] == "tls" {
 			httpsTLS = true

@@ -607,25 +607,39 @@ func parseProxyURI(line string) *models.ProxyConfig {
 	return pc
 }
 
+// convertShareLinksToXrayJson calls libXray's Invoke API and returns its parsed response.
+// The second result is false when the invoke response could not be decoded.
+func convertShareLinksToXrayJson(text string) (libXrayResponse, bool) {
+	payload, err := json.Marshal(libXray.ConvertShareLinksToXrayJsonRequest{Text: text})
+	if err != nil {
+		logger.Debug("Failed to encode libXray request payload: %v", err)
+		return libXrayResponse{}, false
+	}
+	request, err := json.Marshal(libXray.LibXrayInvokeRequest{
+		APIVersion: libXray.LibXrayAPIVersion,
+		Method:     libXray.LibXrayMethodConvertShareLinksToXrayJson,
+		Payload:    payload,
+	})
+	if err != nil {
+		logger.Debug("Failed to encode libXray request: %v", err)
+		return libXrayResponse{}, false
+	}
+	resultJSON := libXray.Invoke(string(request))
+	var response libXrayResponse
+	if err := json.Unmarshal([]byte(resultJSON), &response); err != nil {
+		logger.Debug("Failed to parse libXray response: %v", err)
+		return libXrayResponse{}, false
+	}
+	return response, true
+}
+
 // parseViaLibXray attempts to parse all configs at once via libXray.
 // Returns parsed configs or nil if parsing fails.
 func (p *Parser) parseViaLibXray(cleanedData []byte, originalData map[string]*originalLinkData) []*models.ProxyConfig {
-	base64Data := base64.StdEncoding.EncodeToString(cleanedData)
-
-	resultBase64 := libXray.ConvertShareLinksToXrayJson(base64Data)
-
-	resultBytes, err := base64.StdEncoding.DecodeString(resultBase64)
-	if err != nil {
-		logger.Debug("Failed to decode libXray response: %v", err)
+	response, ok := convertShareLinksToXrayJson(string(cleanedData))
+	if !ok {
 		return nil
 	}
-
-	var response libXrayResponse
-	if err := json.Unmarshal(resultBytes, &response); err != nil {
-		logger.Debug("Failed to parse libXray response: %v", err)
-		return nil
-	}
-
 	if !response.Success {
 		logger.Debug("libXray batch parsing returned success=false")
 		return nil
@@ -646,18 +660,8 @@ func (p *Parser) parseLineByLine(cleanedData []byte, originalData map[string]*or
 			continue
 		}
 
-		lineBase64 := base64.StdEncoding.EncodeToString([]byte(line))
-		resultBase64 := libXray.ConvertShareLinksToXrayJson(lineBase64)
-
-		resultBytes, err := base64.StdEncoding.DecodeString(resultBase64)
-		if err != nil {
-			logger.Warn("Skipping invalid config line (decode error): %.50s...", line)
-			skippedCount++
-			continue
-		}
-
-		var response libXrayResponse
-		if err := json.Unmarshal(resultBytes, &response); err != nil {
+		response, ok := convertShareLinksToXrayJson(line)
+		if !ok {
 			logger.Warn("Skipping invalid config line (parse error): %.50s...", line)
 			skippedCount++
 			continue

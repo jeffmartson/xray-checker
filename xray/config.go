@@ -198,27 +198,24 @@ func (g *ConfigGenerator) generateProxyOutbound(proxy *models.ProxyConfig) map[s
 			user["flow"] = proxy.Flow
 		}
 		outbound["settings"] = map[string]interface{}{
-			"vnext": []map[string]interface{}{
-				{"address": proxy.Server, "port": proxy.Port, "users": []map[string]interface{}{user}},
-			},
+			"address":    proxy.Server,
+			"port":       proxy.Port,
+			"id":         user["id"],
+			"level":      user["level"],
+			"encryption": user["encryption"],
+			"flow":       user["flow"],
+		}
+		if flow, ok := user["flow"].(string); !ok || flow == "" {
+			delete(outbound["settings"].(map[string]interface{}), "flow")
 		}
 
 	case "vmess":
 		outbound["settings"] = map[string]interface{}{
-			"vnext": []map[string]interface{}{
-				{
-					"address": proxy.Server,
-					"port":    proxy.Port,
-					"users": []map[string]interface{}{
-						{
-							"id":       proxy.UUID,
-							"alterId":  proxy.GetAlterId(),
-							"security": proxy.GetVMessSecurity(),
-							"level":    proxy.GetUserLevel(),
-						},
-					},
-				},
-			},
+			"address":  proxy.Server,
+			"port":     proxy.Port,
+			"id":       proxy.UUID,
+			"security": proxy.GetVMessSecurity(),
+			"level":    proxy.GetUserLevel(),
 		}
 
 	case "trojan":
@@ -258,18 +255,15 @@ func (g *ConfigGenerator) generateProxyOutbound(proxy *models.ProxyConfig) map[s
 	case "socks", "http":
 		// Plain forward proxies. For an https:// proxy the protocol is "http"
 		// with TLS applied via streamSettings (proxy.Security == "tls").
-		server := map[string]interface{}{
+		settings := map[string]interface{}{
 			"address": proxy.Server,
 			"port":    proxy.Port,
 		}
 		if proxy.Username != "" || proxy.Password != "" {
-			server["users"] = []map[string]interface{}{
-				{"user": proxy.Username, "pass": proxy.Password},
-			}
+			settings["user"] = proxy.Username
+			settings["pass"] = proxy.Password
 		}
-		outbound["settings"] = map[string]interface{}{
-			"servers": []map[string]interface{}{server},
-		}
+		outbound["settings"] = settings
 
 	case "wireguard":
 		peer := map[string]interface{}{
